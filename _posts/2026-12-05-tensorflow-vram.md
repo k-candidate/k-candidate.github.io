@@ -78,7 +78,8 @@ That updated my `pyproject.toml` to:
 requires-python = ">=3.11"
 dependencies = [
     "ipykernel>=7.4.0",
-    "tensorflow[and-cuda]>=2.22.0",
+    "numpy<2.0.0",
+    "tensorflow[and-cuda]==2.17.1",
 ]
 ```
 
@@ -86,10 +87,30 @@ Everything stays cleanly isolated inside the project's `.venv`.
 
 ### A Quick Caveat on Recent TensorFlow Versions and Pascal (6.1) GPUs
 
-Notice that `uv` resolved `tensorflow[and-cuda]>=2.22.0`. Newer TensorFlow releases bundle CUDA 12/13 binaries that occasionally drop pre-compiled PTX/SASS kernels for older Pascal GPUs (Compute Capability 6.1).
+When I initially ran `uv add "tensorflow[and-cuda]"`, `uv` resolved `tensorflow[and-cuda]==2.22.0`. Newer TensorFlow releases (`2.18+`) bundle **cuDNN 9**, which drops pre-compiled convolution kernel support for older Pascal GPUs (Compute Capability `6.1`).
 
-If you run a real computation on an older GPU and hit a `CUDA_ERROR_NO_BINARY_FOR_GPU` or `JIT compilation failed` error, you can pin an earlier release like `uv add "tensorflow[and-cuda]==2.17.1"`.  
-On my Quadro P2000, `2.22.0` compiled and ran without issue, once I resolved one `uv`-specific XLA quirk.
+Here is the sneaky trap: basic linear algebra benchmarks like `tf.matmul` (which rely on **cuBLAS**) will compile and run fine on `2.22.0`, giving you a false sense of security. The moment you run an actual Convolutional Neural Network (like `Xception` or `Conv2D` layers), **cuDNN 9** fails at runtime with:
+
+```text
+NotFoundError: Graph execution error:
+...
+All configs failed during profiling or were excluded from selection.
+EXECUTION FAILED: UNKNOWN: <unknown cudnn status: 5003>
+EXECUTION FAILED: UNKNOWN: CUDNN_STATUS_EXECUTION_FAILED
+```
+
+**The Fix:** If you are on a Pascal (`6.1`) GPU like the Quadro P2000 or GTX 10-series, pin TensorFlow to **`2.17.1`**—the last release built against **cuDNN 8**, which has full support for Pascal convolutions.
+
+Two `pyproject.toml` constraints are required when pinning `2.17.1` with `uv`:
+1. Cap Python to `requires-python = ">=3.11,<3.13"` (otherwise `uv` tries to resolve wheels for Python `3.13+` and `3.15+`, which `2.17.1` does not support).
+2. Allow `numpy<2.0.0` (TensorFlow `2.17.1` is incompatible with NumPy 2.x).
+
+After syncing `2.17.1` and restarting the kernel, running `Xception` confirms cuDNN 8 loads and XLA compiles cleanly:
+
+```text
+I external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:531] Loaded cuDNN version 8907
+I0000 ... device_compiler.h:188] Compiled cluster using XLA!
+```
 
 ### The uv / XLA Gotcha (libdevice Not Found)
 
