@@ -42,6 +42,9 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
   - There’s no equivalent for `pyenv shell 3.13`. You’d have to use `uv run --python 3.13 CMD` to temporarily use that python version for a command.
   - `ls -al $(uv python dir)` shows what python versions are installed via uv and where
   - `uv python uninstall 3.11.13`
+  - To clean up unused cache entries and reclaim disk space: `uv cache prune`
+    - Why:`uv` aggressively caches downloaded packages and built wheels globally (usually in `~/.cache/uv`) to make environment creation instant. Over time, especially across `uv` upgrades or abandoned projects, stale and unreachable entries pile up and can quietly consume tens of gigabytes of disk space.
+    - Impact: Unlike `uv cache clean` (which wipes the entire cache and forces re-downloads next time), `uv cache prune` safely removes only outdated or internally unreachable cache entries without breaking existing virtual environments. Note that `uv` doesn't track which `.venv` folders use which cached packages, so deleting a project's `.venv` won't cause `uv cache prune` to remove those packages from the global cache (see [uv issue #10153](https://github.com/astral-sh/uv/issues/10153)). Also avoid running it while an active `uv run` process is starting up.
 
 Here’s the ref: [https://docs.astral.sh/uv/reference/cli/#uv-python-install](https://docs.astral.sh/uv/reference/cli/#uv-python-install) 
 
