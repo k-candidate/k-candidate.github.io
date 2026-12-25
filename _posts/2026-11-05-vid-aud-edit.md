@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Some Multimedia (Audio/Video) Handling Resources"
+title: "Multimedia Handling Resources: Audio/Video Editing"
 date: 2026-11-05 01:00:00-0000
 categories:
 ---
@@ -78,5 +78,44 @@ ffmpeg -y -fflags +genpts -i output_blurred.mkv \
 -c:v copy -an -avoid_negative_ts make_zero -movflags +faststart \
 output_final.mp4
 ```
+
+## Add Background Music to a Video (MKV to MP4)
+
+Download royalty-free music tracks:
+- [Pixabay Music](https://pixabay.com/music/): Free for commercial and non-commercial use with no attribution required.
+- YouTube Audio Library: Accessible via YouTube Studio; filter by mood/genre (most tracks require zero attribution).
+- [Free Music Archive](https://freemusicarchive.org/): Great for indie/acoustic tracks; filter by CC0 (Public Domain) or CC BY (credit the artist).
+- [Incompetech](https://incompetech.com/music/royalty-free/music.html): Large library of cinematic/world themes; free with attribution text
+
+Combine multiple MP3 tracks into a single audio file:
+```bash
+# Create a file list of all MP3s in the current directory
+for f in *.mp3; do echo "file '$f'" >> mylist.txt; done
+
+# Merge them without re-encoding (fast, works if sample rates/bitrates match)
+ffmpeg -f concat -safe 0 -i mylist.txt -c copy combined_music.mp3
+
+# Fallback: Re-encode while merging if tracks have different bitrates/sample rates
+ffmpeg -f concat -safe 0 -i mylist.txt combined_music.mp3
+```
+
+Option A: Replace audio (or add audio to a silent video) & remux MKV to MP4:
+```bash
+# Explicitly map video from input 0 and audio from input 1 (prevents keeping a silent original audio track)
+# Converts audio to AAC for MP4 compatibility and cuts audio when the video ends (-shortest)
+ffmpeg -i input.mkv -i combined_music.mp3 -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -shortest output.mp4
+```
+
+Option B: Mix background music with existing video audio & remux MKV to MP4:
+```bash
+# Lowers music to 20% volume and mixes it with the original video's audio track
+ffmpeg -i input.mkv -i combined_music.mp3 \
+  -filter_complex "[1:a]volume=0.2[music];[0:a][music]amix=inputs=2:duration=first[a]" \
+  -map 0:v:0 -map "[a]" -c:v copy -c:a aac output.mp4
+
+# Note: If MP4 rejects the MKV video codec with '-c:v copy', replace it with '-c:v libx264 -crf 23 -preset fast'
+```
+
+---
 
 More tricks to come (if I ever need them) ...
