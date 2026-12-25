@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "• Building a Reusable Panel of Critics: Multi-Agent Document Review with Google ADK, SKILL.md, LiteLLM, FastAPI, Pydantic, and Ollama on a 4GB GPU"
+title: "Building a Reusable Panel of Critics: Multi-Agent Document Review with Google ADK, SKILL.md, LiteLLM, FastAPI, Pydantic, and Ollama on a 4GB GPU"
 date: 2026-12-25 00:00:00-0000
 categories: 
 ---
@@ -9,9 +9,9 @@ categories:
 
 Architecture Decision Records (ADRs) are lightweight Markdown documents describing an architectural choice, its context, decision, and consequences. I used them as a clean, public, structured test fixture for a reusable document evaluation skeleton; the same scaffold can review RFCs, security reviews, or design specs by swapping the parser adapter, `skills/*/SKILL.md` rubrics, and Pydantic schema.
 
-The reusable pattern is a **Panel of Critics**: one evaluator checks the document as a whole, then specialized evaluators independently review the parts they understand. That fan-out avoids asking one giant prompt to “review this document,” which tends to produce broad, shallow feedback. Vogon parses a raw Markdown URL, runs the critics, and gathers their structured results into a scorecard.
+The reusable pattern is a **Panel of Critics**: one evaluator checks the document as a whole, then specialized evaluators independently review the parts they understand. That fan-out avoids asking one giant prompt to “review this document,” which tends to produce broad, shallow feedback. [Vogon](https://github.com/k-candidate/vogon) parses a raw Markdown URL, runs the critics, and gathers their structured results into a scorecard.
 
-The screenshot shows Vogon evaluating the [“Secrets storage” ADR example](https://github.com/architecture-decision-record/architecture-decision-record/blob/main/locales/en-us/examples/secrets-storage/index.md) from the official examples repository. Compare the raw Markdown with the generated scorecards.
+The screenshot shows [Vogon](https://github.com/k-candidate/vogon) evaluating the [“Secrets storage” ADR example](https://raw.githubusercontent.com/architecture-decision-record/architecture-decision-record/refs/heads/main/locales/en-us/examples/secrets-storage/index.md) from the official examples repository. Compare the raw Markdown with the generated scorecards.
 
 ![Vogon scorecard evaluating the Secrets storage ADR example]({{ site.baseurl }}/assets/images/vogon-scorecard.png){:style="display:block; margin-left:auto; margin-right:auto; width:100.00%"}
 
