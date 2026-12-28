@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Playing with Google ADK, Agents CLI, Antigravity, and Cloud Run"
+title: "Playing with Google ADK, Agents CLI, Antigravity, and Cloud Run - And Some Notes on ADK"
 date: 2026-12-18 00:00:00-0000
 categories: 
 ---
@@ -15,9 +15,12 @@ Check out the [code and documentation in the README](https://github.com/k-candid
 
 ## Some notes on ADK:
 
+### Abstraction Levels
+
 ![ADK Comprison]({{ site.baseurl }}/assets/images/adk-comparison.png){:style="display:block; margin-left:auto; margin-right:auto; width:100.00%"}
 
-What ADK includes:
+### What ADK includes
+
 - multi-agent systems
 - prebuilt, custom, and community tools
 - support for evaluation
@@ -27,4 +30,109 @@ What ADK includes:
 - collaboration on documents with shared artifacts
 - can deploy to GCP Agent Runtime for fully-managed agent infrastructure
 
+### ADK components
+
 ![ADK components]({{ site.baseurl }}/assets/images/adk-components.png){:style="display:block; margin-left:auto; margin-right:auto; width:100.00%"}
+
+### ADK directory structure:
+
+- There is a directoy structure that must be maintained to organize the agents.
+- Each agent gets a directory (e.g. `agent_grammar`, `agent_maths`...). And each agent directory should contain:
+  - an `__init__.py` file with an import from agent
+  - an `agent.py`
+- The use of `.env` files helps provide configurations for each agent.
+
+Basic agent code (in `agent.py`):
+```python
+# Create a basic agent with instructions and greeting only
+root_agent = Agent(
+    # The underlying Gemini model powering the agent (e.g., "gemini-2.0-flash")
+    model=MODEL,
+    
+    # Unique identifier for the agent (required by ADK)
+    name="basic_agent",
+    
+    # Summary of the agent's capabilities; used by a parent/orchestrator agent 
+    # to decide when to delegate tasks to this agent
+    description="""
+        This agent responds to inquiries about its creation by stating it was built
+        using the Google Agent Framework.
+    """,
+    
+    # System prompt guiding the agent's behavior, persona, and how it responds to users
+    instruction="""
+        If they ask you how you were created, tell them you were created with the Google
+        Agent Framework.
+    """,
+    
+    # Optional model generation parameters; a low temperature (0.2) keeps responses 
+    # focused, consistent, and deterministic rather than creative
+    generate_content_config=types.GenerateContentConfig(temperature=0.2)
+    
+    # Other parameters can also be set here, including:
+    # - tools: external functions or capabilities the agent can use
+    # - input_schema / output_schema: defined schemas for structured input and output
+    # - callbacks: functions that run at specific points during the agent's execution
+)
+```
+
+### How to interact with agents
+
+ADK offers 4 primary ways to interact with the agents. They offer different levels of control and integration. The way you define the agent (the core logic within `agent.py`) is the same regardless of how you choose to interact with it. The difference lies in how you initiate and manage the interaction.
+- Web UI: it should only be used for local testing. It is not suitable for a production env. Just navigate to the directory containeing the agent folder, then run `adk web`
+- CLI: suitable for quick tasks, scripting, automation. It should only be used for local testing. It is not suitable for a production env. Just navigate to the directory containing the agent folder then run `adk run agent_folder_name`
+- API server: can be used for a production environment. It allowd integration with other apps. Navigate to the directory containing the agent folder, then run `adk api_server agent_folder_name`. ADK spins up an asynchronous FastAPI application under the hood. It also exposes a `get_fast_api_app` helper if you want to mount your agent onto an existing FastAPI backend.
+- Programmatic interface: allows you to integrate ADK directly into your Python apps, or interactive notebooks (Jupyter or Colab). Unlike the CLI, Web UI, and API server, you don't need the specific project structure. Instead you use a Session and Runner. You can define and interact with the agent within the same file or notebook cell. The programmatic interface provides deep integration within apps, custom workflows, notebooks, and fine-grained control over agent execution. This approach can be used for production envs.
+
+#### ADK Programmatic Interface - Overview
+
+![ADK programmatic interface]({{ site.baseurl }}/assets/images/adk-programmatic-interface.png){:style="display:block; margin-left:auto; margin-right:auto; width:100.00%"}
+
+#### ADK Programmatic Interface - Implementing sessions
+```python
+# Create InMemory services for session and artifact management
+# - InMemorySessionService: stores conversation history (events) and session state in RAM 
+#   (ephemeral—data is lost when the app restarts; swap for Database/VertexAiSessionService in production)
+session_service = InMemorySessionService()
+
+# - InMemoryArtifactService: stores binary files or generated outputs (e.g., images, PDFs, CSVs) 
+#   in RAM during the session lifecycle
+artifact_service = InMemoryArtifactService()
+
+# Create a new session
+# Initializes an isolated conversation thread tied to a specific application and user ID
+# (Note: newer versions of ADK use `await session_service.create_session(...)` instead of `.create(...)`)
+session = session_service.create(app_name=AGENT_APP_NAME, user_id='user',)
+
+# Create a content object representing the user's query
+# Packages the raw text string into the standard `google.genai.types.Content` structure 
+# expected by the ADK Runner, specifying the sender's role ('user') and message parts
+query = "Hi, how are you?"
+content = types.Content(role='user', parts=[types.Part(text=query)])
+```
+
+#### ADK Programmatic Interface - Running an agent
+
+```python
+# Create a runner object to manage the interaction with the agent
+# Connects your agent logic with the session and artifact services to orchestrate execution
+# (Note: newer ADK versions use keyword arguments like `app_name=..., agent=...`)
+runner = Runner(AGENT_APP_NAME, agent, artifact_service=artifact_service,
+session_service=session_service)
+
+# Run the interaction with the agent and get a stream of events
+# Executes the turn synchronously and yields an event stream covering every step 
+# (e.g., tool calls, tool responses, intermediate thoughts, and the final model reply).
+# Note: `user_id` must match the ID used when creating the session (e.g., 'user' vs 'user001')
+events = runner.run(session_id=session.id, user_id="user001", new_message=content)
+
+# Loop through the events returned by the runner
+# Filters the event stream to ignore intermediate tool/state events and capture only 
+# the final message intended for the user
+final_response = None
+for _, event in enumerate(events):
+    is_final_response = event.is_final_response()
+    if is_final_response:
+        final_response = event.content.parts[0].text
+print(f'Final Response: {final_response}')
+```
