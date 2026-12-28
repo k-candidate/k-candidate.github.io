@@ -89,6 +89,9 @@ ADK offers 4 primary ways to interact with the agents. They offer different leve
 ![ADK programmatic interface]({{ site.baseurl }}/assets/images/adk-programmatic-interface.png){:style="display:block; margin-left:auto; margin-right:auto; width:100.00%"}
 
 #### ADK Programmatic Interface - Implementing sessions
+
+A session in ADK includes the history and state (working memory) of a single conversation.
+
 ```python
 # Create InMemory services for session and artifact management
 # - InMemorySessionService: stores conversation history (events) and session state in RAM 
@@ -112,6 +115,8 @@ content = types.Content(role='user', parts=[types.Part(text=query)])
 ```
 
 #### ADK Programmatic Interface - Running an agent
+
+The role of a Runner in ADK is to manage the execution flow of agents. It  orchestrates agent interactions and execution based on Events.
 
 ```python
 # Create a runner object to manage the interaction with the agent
