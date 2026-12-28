@@ -23,6 +23,13 @@ Check out the [code and documentation in the README](https://github.com/k-candid
 
 - multi-agent systems
 - prebuilt, custom, and community tools
+  - pre-built:
+    - Google Search (`google_search`): Allows the agent to perform web searches using Google Search. You simply add `google_search` to the agent's tools.
+    - Code Execution (`built_in_code_execution`): This tool allows the agent to execute code, to perform calculations, data manipulation, or interact with other systems programmatically. You can use the pre-built `VertexCodeInterpreter` or any code executor that implements the `BaseCodeExecutor` interface.
+    - Retrieval (`retrieval`): A package of tools designed to fetch information from various sources.
+    - Agent Search Tool (`AgentSearchTool`): This tool integrates with Google Cloud's Agent Search service to allow the agent to search through your AI Applications data stores.
+  - custom: The ability to create custom tools tailored to specific requirements, by using language specific constructs and Agents-as-Tools. The SDK also provides asynchronous capabilities through Long Running Function Tools.
+  - third-party (community): ADK allows you to use tools available from third-party AI frameworks like LangChain. The LangChain community has created a [large number of tool integrations](https://docs.langchain.com/oss/python/integrations/providers/overview) to access many sources of data, integrate with various web products, and accomplish many things. Using community tools within ADK can save you rewriting a tool that someone has already created.
 - support for evaluation
 - a convenient local dev ui with debugging tools
 - callbacks to invoke functions throughout the flow
