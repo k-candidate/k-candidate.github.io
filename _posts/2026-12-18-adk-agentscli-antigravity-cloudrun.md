@@ -28,7 +28,12 @@ Check out the [code and documentation in the README](https://github.com/k-candid
     - Code Execution (`built_in_code_execution`): This tool allows the agent to execute code, to perform calculations, data manipulation, or interact with other systems programmatically. You can use the pre-built `VertexCodeInterpreter` or any code executor that implements the `BaseCodeExecutor` interface.
     - Retrieval (`retrieval`): A package of tools designed to fetch information from various sources.
     - Agent Search Tool (`AgentSearchTool`): This tool integrates with Google Cloud's Agent Search service to allow the agent to search through your AI Applications data stores.
-  - custom: The ability to create custom tools tailored to specific requirements, by using language specific constructs and Agents-as-Tools. The SDK also provides asynchronous capabilities through Long Running Function Tools.
+  - custom: The ability to create custom tools tailored to specific requirements, by using language specific constructs and Agents-as-Tools. The SDK also provides asynchronous capabilities through Long Running Function Tools. Best practices for writing functions to be used as tools include
+    - Fewer Parameters are Better: Minimize the number of parameters to reduce complexity.
+    - Use Simple Data Types: Favor primitive data types like `str` and `int` over custom classes when possible.
+    - Use Meaningful Names: The function's name and parameter names significantly influence how the LLM interprets and utilizes the tool. Choose names that clearly reflect the function's purpose and the meaning of its inputs.
+    - Break Down Complex Functions: Instead of a single `update_profile(profile: Profile)` function, create separate functions like `update_name(name: str)`, `update_age(age: int)`, etc.
+    - Return status: Include a "status" key in your return dictionary to indicate the overall outcome (e.g., `"success"`, `"error"`, `"pending"`) to provide the LLM a clear signal about the operation's state.
   - third-party (community): ADK allows you to use tools available from third-party AI frameworks like LangChain. The LangChain community has created a [large number of tool integrations](https://docs.langchain.com/oss/python/integrations/providers/overview) (see also [this link](https://reference.langchain.com/python/langchain-community/tools)) to access many sources of data, integrate with various web products, and accomplish many things. Using community tools within ADK can save you rewriting a tool that someone has already created.
 - support for evaluation
 - a convenient local dev ui with debugging tools
