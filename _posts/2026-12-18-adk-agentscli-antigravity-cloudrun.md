@@ -26,3 +26,5 @@ What ADK includes:
 - session memory for stateful conversations
 - collaboration on documents with shared artifacts
 - can deploy to GCP Agent Runtime for fully-managed agent infrastructure
+
+![ADK components]({{ site.baseurl }}/assets/images/adk-components.png){:style="display:block; margin-left:auto; margin-right:auto; width:100.00%"}
