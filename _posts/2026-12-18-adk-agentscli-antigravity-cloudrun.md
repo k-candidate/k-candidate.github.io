@@ -11,7 +11,8 @@ I built an autonomous promotional discount agent powered by Gemini that checks m
 
 Rather than repeating the setup steps, architecture diagrams, and evaluation workflows here, I've documented the entire experiment directly in the repository.
 
-Check out the [code and documentation in the README](https://github.com/k-candidate/ADK-Antigravity-AgentsCLI-gcloud-terraform).
+Check out the [code and documentation in the README](https://github.com/k-candidate/ADK-Antigravity-AgentsCLI-gcloud-terraform).  
+And also [this repo for the ADK tools](https://github.com/k-candidate/adk-tools).
 
 ## Some notes on ADK:
 
@@ -28,7 +29,9 @@ Check out the [code and documentation in the README](https://github.com/k-candid
     - Code Execution (`built_in_code_execution`): This tool allows the agent to execute code, to perform calculations, data manipulation, or interact with other systems programmatically. You can use the pre-built `VertexCodeInterpreter` or any code executor that implements the `BaseCodeExecutor` interface.
     - Retrieval (`retrieval`): A package of tools designed to fetch information from various sources.
     - Agent Search Tool (`AgentSearchTool`): This tool integrates with Google Cloud's Agent Search service to allow the agent to search through your AI Applications data stores.
-  - custom: The ability to create custom tools tailored to specific requirements, by using language specific constructs and Agents-as-Tools. The SDK also provides asynchronous capabilities through Long Running Function Tools. Best practices for writing functions to be used as tools include
+  - custom: The ability to create custom tools tailored to specific requirements, by using language specific constructs and Agents-as-Tools. The SDK also provides asynchronous capabilities through Long Running Function Tools.  
+  More info in [the official doc about custom tools](https://adk.dev/tools-custom/function-tools/#). Btw, you can see in there `LongRunningFunctionTool` which is interesting for scenarios like HITL (human-in-the-loop).  
+  Best practices for writing functions to be used as tools include
     - Fewer Parameters are Better: Minimize the number of parameters to reduce complexity.
     - Use Simple Data Types: Favor primitive data types like `str` and `int` over custom classes when possible.
     - Use Meaningful Names: The function's name and parameter names significantly influence how the LLM interprets and utilizes the tool. Choose names that clearly reflect the function's purpose and the meaning of its inputs.
