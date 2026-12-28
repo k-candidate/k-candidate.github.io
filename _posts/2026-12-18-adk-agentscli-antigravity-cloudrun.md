@@ -156,3 +156,47 @@ for _, event in enumerate(events):
         final_response = event.content.parts[0].text
 print(f'Final Response: {final_response}')
 ```
+
+### Building Multi-Agent Systems with ADK
+
+![ADK Multi-Agent]({{ site.baseurl }}/assets/images/adk-multi-agent.png){:style="display:block; margin-left:auto; margin-right:auto; width:100.00%"}
+
+- **LLM-based agents**: the "brains" of your application, bringing intelligence and adaptability to your system. They leverage the capabilities of LLMs to undersand and respond to natural language, make decisions, and utilize tools effectively.
+- **Workflow agents**: create flows directly from agent to agent. They are not powered by LLMs directly for their core function but act as directors, ensuring tasks are performed in the desired sequence and under specific conditions.
+  - they control the flow of the context between their sub-agents.
+  - they don't have a LLM associated, as they don't reason themselves.
+  - types of workflow agents to handle execution order include:
+    - SequentialAgent
+      - executes agents in a specific order.
+      - for workflows with a fixed order, when tasks have dependencies requiring sequential execution.
+    - LoopAgent
+      - executes agents repeatedly, until a certain condition is met.
+      - for tasks that require iteration, continuous monitoring, cyclical processes or simulated negotiation.
+    - ParallelAgent
+      - executes agents simultaneously.
+      - for tasks with independent sub-tasks, tasks that prioritize speed, or are resource intensive.
+    - Custom
+      - complex workflows
+      - stateful interactions
+      - conditional execution
+      - custom business logic
+      - dynamic agent selection
+      - collaboration or additional perspectives
+
+### Callbacks
+
+Callbacks are a fundamental mechanism within ADK. They allow to interrupt the agent's execution lifecycle, enabling you to observe, modify, or augment the agent's operations directly.
+
+You define a Python function that takes specific parameters according to which callback hook you are using, then register them with an agent called at the appropriate time.
+
+The framework automatically invokes these functions at predefined points during an agent's run.  
+Think of them as designated interception or interrupt points, where you can inject your custom code.
+
+The framework provides different types of callbacks that trigger at various stages of an agent's execution.  
+Understanding when each callback fires and what context it receives is key to using them effectively.  
+Distinguish between: 
+- "Agent Lifecycle Callbacks": available on any agent that inherits from `BaseAgent` (including `LlmAgent`, `SequentialAgent`, `ParallelAgent`, `LoopAgent`, etc).
+- "LLM Interaction Callbacks": provide hooks around the interaction with the Large Language Model.
+- "Tool Execution Callbacks": also specific to `LlmAgent` and trigger around the execution of tools that the LLM might request, including `FunctionTool` and `AgentTool`.
+
+More info on the types of callbacks and their design patterns [here in the official documentation](https://adk.dev/callbacks/).
