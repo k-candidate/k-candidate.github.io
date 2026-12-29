@@ -12,7 +12,8 @@ I built an autonomous promotional discount agent powered by Gemini that checks m
 Rather than repeating the setup steps, architecture diagrams, and evaluation workflows here, I've documented the entire experiment directly in the repository.
 
 Check out the [code and documentation in the README](https://github.com/k-candidate/ADK-Antigravity-AgentsCLI-gcloud-terraform).  
-And also [this repo for the ADK tools](https://github.com/k-candidate/adk-tools).
+Also [this repo for the ADK tools](https://github.com/k-candidate/adk-tools).  
+[This one for multi-agent systems](https://github.com/k-candidate/adk-multi-agent-systems).
 
 ## Some notes on ADK:
 
