@@ -30,3 +30,10 @@ This is [my repo](https://github.com/k-candidate/evaluating-ai-agents) where you
 * **Use Precision and Recall to diagnose *how* an agent fails:** Binary exact-match metrics only tell you *that* a trajectory failed. `Precision` shows whether the agent took unnecessary or wrong actions, while `Recall` shows whether it stopped short and missed required actions.
 * **Separate reasoning failures from generation failures:** An agent can produce a fluent, coherent final answer while completely failing its task (such as answering only half of a two-part question). Evaluating the trajectory independently prevents fluent text from masking broken tool logic.
 * **Avoid mutually exclusive routing rules in prompts:** Writing tool-selection instructions as rigid `if / otherwise` branches can lead an agent to treat multi-intent requests as single-tool tasks, lowering trajectory recall even when individual tool calls are valid. Test multi-intent requests explicitly and prefer instructions that allow multiple tool calls when each one is relevant.
+* 2 evaluation methods:
+  - Using a test file: this approach involves creating individual test files, each representing a single, simple agent-model interaction (session). This is useful when developing.
+  - Using an evalset file: the evalset approach utilizes a dedicated dataset called an "evalset" for evaluating agent-model interactions.
+* How to run evaluations with the ADK:
+  - Web UI (`adk web`): evaluate agents interactively through a web-based interface.
+  - Programmatically (`pytest`): integrate evaluation into your testing pipeline using pytest and test files.
+  - Command Line Interface (`adk eval`): run evaluations on an existing evaluation set file directly from the command line.
