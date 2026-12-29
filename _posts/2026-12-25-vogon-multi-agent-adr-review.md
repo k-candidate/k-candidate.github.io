@@ -112,3 +112,10 @@ The source and setup notes are in the [Vogon GitHub repository](https://github.c
 
   mermaid.initialize({ startOnLoad: true });
 </script>
+
+## 7. Running in the Cloud
+
+Vogon’s two-container split (`app` on CPU, `llm` on GPU) maps directly onto managed cloud agent platforms without changing the Python codebase:
+
+* **Agent orchestration (`app` container):** Deploy the FastAPI + Google ADK container to **GCP Agent Runtime** (Vertex AI) or **Amazon Bedrock AgentCore Runtime**. Both run your container inside session-isolated microVMs (such as Firecracker on AWS) that scale to zero, handle request-level isolation, and execute the Python fan-out/gather loop on standard CPU compute.
+* **Model inference (`llm` container):** Instead of self-hosting Ollama on a local GPU, point `MODEL_NAME` in `.env` to a managed serverless endpoint like **Vertex AI Gemini** or **Amazon Bedrock** via LiteLLM. If you still want to run open-weights models like `qwen2.5:32b` on dedicated GPUs, deploy vLLM on **Vertex AI Prediction** or **Amazon SageMaker** and pass its internal VPC endpoint URL to the runtime.
