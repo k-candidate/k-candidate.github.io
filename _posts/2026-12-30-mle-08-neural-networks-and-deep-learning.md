@@ -34,3 +34,15 @@ Notes [here](https://github.com/k-candidate/Machine-Learning-Zoomcamp-2026/blob/
   title="Jupyter Notebook: 08-pytorch">
 </iframe>
 
+## Let's Practice
+
+Notebook [here](https://github.com/k-candidate/Machine-Learning-Zoomcamp-2026/blob/main/08_-_Deep-Learning/homework/08-homework.ipynb).
+
+<iframe
+  src="https://k-candidate.github.io/nbviewer.js/viewer.html#aHR0cHM6Ly9naXRodWIuY29tL2stY2FuZGlkYXRlL01hY2hpbmUtTGVhcm5pbmctWm9vbWNhbXAtMjAyNi9ibG9iL21haW4vMDhfLV9EZWVwLUxlYXJuaW5nL2hvbWV3b3JrLzA4LWhvbWV3b3JrLmlweW5iCg=="
+  width="100%"
+  height="1000"
+  style="border:1px solid #ddd; border-radius:6px;"
+  loading="lazy"
+  title="Jupyter Notebook: 08-homework">
+</iframe>
